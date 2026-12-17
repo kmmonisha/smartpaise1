@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your profile | SmartPaise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="app-page">
+  <header class="site-header">
+    <nav class="nav-wrap container" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">₹</span><span>Smart<span class="brand-accent">Paise</span></span></a>
+      <div class="nav-links"><a href="{{ url_for('index') }}">Home</a><a href="{{ url_for('profile') }}">Your profile</a></div>
+    </nav>
+  </header>
+  <main class="container page-shell">
+    <div class="page-intro"><a class="back-link" href="{{ url_for('index') }}">← Back to home</a><span class="eyebrow">Step 1 of 2 · Your starting point</span><h1>Let's make a plan that fits <span class="text-teal">your life.</span></h1><p>A few details help us create a practical monthly guide. You won't need to list individual purchases.</p></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-stack" role="status">{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    <form class="form-card" action="{{ url_for('profile') }}" method="post">
+      <div class="form-section-title"><span class="form-section-icon">₹</span><div><h2>Income and fixed costs</h2><p>Amounts are in Indian rupees per month.</p></div></div>
+      <div class="form-grid">
+        <label class="field field-wide">Monthly income <span class="required">*</span><div class="input-with-prefix"><span>₹</span><input type="number" name="monthly_income" min="1" step="0.01" value="{{ profile.get('monthly_income', '') }}" placeholder="e.g. 65,000" required></div></label>
+        <label class="field">Monthly rent <span class="required">*</span><div class="input-with-prefix"><span>₹</span><input type="number" name="rent" min="0" step="0.01" value="{{ profile.get('rent', '') }}" placeholder="e.g. 12,000" required></div><small>Enter 0 if you do not pay rent.</small></label>
+        <label class="field">Monthly EMI <span class="required">*</span><div class="input-with-prefix"><span>₹</span><input type="number" name="emi" min="0" step="0.01" value="{{ profile.get('emi', '') }}" placeholder="e.g. 5,000" required></div><small>Enter 0 if you do not have an EMI.</small></label>
+      </div>
+      <div class="form-divider"></div>
+      <div class="form-section-title"><span class="form-section-icon icon-location">⌖</span><div><h2>Your household</h2><p>A little context helps shape the estimates.</p></div></div>
+      <div class="form-grid">
+        <label class="field">City or location <span class="required">*</span><input type="text" name="city" maxlength="100" value="{{ profile.get('city', '') }}" placeholder="e.g. Pune" required><small>Used as context only; no city price index is applied.</small></label>
+        <label class="field">Household type <span class="required">*</span><select name="household_type" required><option value="">Select a household type</option>{% for household_type in household_types %}<option value="{{ household_type }}" {% if profile.get('household_type') == household_type %}selected{% endif %}>{{ household_type }}</option>{% endfor %}</select></label>
+        <label class="field">Number of family members <span class="required">*</span><input type="number" name="family_members" min="1" max="30" value="{{ profile.get('family_members', '') }}" placeholder="e.g. 4" required></label>
+        <label class="field">Number of dependents <span class="required">*</span><input type="number" name="dependents" min="0" max="30" value="{{ profile.get('dependents', '') }}" placeholder="e.g. 2" required><small>Dependents should not exceed family members.</small></label>
+      </div>
+      <div class="form-submit-row"><span><span class="required">*</span> Required fields · Your details are saved for your planner.</span><button class="button button-primary" type="submit">Build my budget <span aria-hidden="true">→</span></button></div>
+    </form>
+  </main>
+  <footer class="simple-footer container"><span>SmartPaise</span><span>Estimates for education and planning, not financial advice.</span></footer>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a practical monthly budget and track your financial goals with SmartPaise.">
+  <title>SmartPaise | Make your money feel more in control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav-wrap container" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">₹</span><span>Smart<span class="brand-accent">Paise</span></span></a>
+      <div class="nav-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#benefits">Why plan?</a>
+        <a class="button button-small button-outline" href="{{ url_for('profile') }}">Start planning <span aria-hidden="true">→</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> A clearer view of your money</span>
+        <h1>Make your money feel <span class="text-teal">more in control.</span></h1>
+        <p class="hero-lede">A thoughtful budget starts with your life, not a spreadsheet full of receipts. Get a monthly plan shaped around your income, home and priorities.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="{{ url_for('profile') }}">Start planning <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-proof"><span class="proof-icon">✓</span> Free to use <span class="proof-separator">·</span> No expense-by-expense setup</div>
+      </div>
+      <div class="hero-visual" aria-label="Illustration of a monthly budget overview">
+        <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+        <div class="budget-preview">
+          <div class="preview-top"><div><span class="preview-label">YOUR MONTHLY PLAN</span><h2>A little more clarity.</h2></div><span class="preview-menu">•••</span></div>
+          <div class="preview-balance"><div><span>Available after fixed costs</span><strong>₹42,500</strong></div><span class="balance-icon">↗</span></div>
+          <div class="preview-chart">
+            <div class="donut-chart"><div class="donut-center"><strong>₹42.5k</strong><span>planned</span></div></div>
+            <div class="chart-legend"><span><i class="legend-dot teal-dot"></i>Savings <b>20%</b></span><span><i class="legend-dot blue-dot"></i>Essentials <b>54%</b></span><span><i class="legend-dot gold-dot"></i>Everyday <b>26%</b></span></div>
+          </div>
+          <div class="preview-footer"><span class="mini-check">✓</span><span>Your plan is ready for the month</span></div>
+        </div>
+        <div class="float-card float-card-top"><span class="float-icon">✦</span><span><small>Small steps add up</small><strong>Plan with purpose</strong></span></div>
+        <div class="float-card float-card-bottom"><span class="float-coin">₹</span><span><small>Built around you</small><strong>Your goals, your pace</strong></span></div>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <div class="container trust-inner"><span>MAKE SPACE FOR WHAT MATTERS</span><div><i>01</i> Everyday essentials</div><div><i>02</i> Future you</div><div><i>03</i> Life's little surprises</div></div>
+    </section>
+
+    <section class="section container" id="how-it-works">
+      <div class="section-heading centered"><span class="eyebrow">A plan that starts with you</span><h2>Less number-crunching.<br><span class="text-teal">More looking ahead.</span></h2><p>Share a few basics. SmartPaise turns them into a useful place to start.</p></div>
+      <div class="steps-grid">
+        <article class="step-card"><span class="step-number">01</span><div class="step-icon icon-profile">↗</div><h3>Tell us the basics</h3><p>Add your monthly income, household details and fixed costs like rent and EMI.</p></article>
+        <article class="step-card"><span class="step-number">02</span><div class="step-icon icon-plan">◒</div><h3>Get a monthly guide</h3><p>See an estimated split for everyday spending, savings and an emergency buffer.</p></article>
+        <article class="step-card"><span class="step-number">03</span><div class="step-icon icon-grow">✳</div><h3>Keep moving forward</h3><p>Track real monthly results, make room for a goal or plan a trip over the year.</p></article>
+      </div>
+    </section>
+
+    <section class="benefits-section" id="benefits">
+      <div class="container benefits-layout">
+        <div class="benefits-copy"><span class="eyebrow">Small habits. Stronger footing.</span><h2>Know where your money is going—and where it could take you.</h2><p>Planning doesn't need to be perfect. A clear starting point can help you make more intentional choices, prepare for surprises and work toward the things you care about.</p><a class="text-link" href="{{ url_for('profile') }}">Build my first plan <span aria-hidden="true">→</span></a></div>
+        <div class="benefit-list">
+          <div class="benefit-item"><span class="benefit-check">✓</span><div><h3>See the whole picture</h3><p>Fixed costs and suggested categories, in one simple view.</p></div></div>
+          <div class="benefit-item"><span class="benefit-check">✓</span><div><h3>Make progress visible</h3><p>Compare your monthly actuals with the plan you set.</p></div></div>
+          <div class="benefit-item"><span class="benefit-check">✓</span><div><h3>Plan for what excites you</h3><p>Give savings goals and future trips a place in your budget.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section container"><div class="cta-card"><div><span class="eyebrow eyebrow-light">Your next step starts here</span><h2>A calmer money month is one plan away.</h2><p>It takes just a few details to get started.</p></div><a class="button button-white" href="{{ url_for('profile') }}">Start planning <span aria-hidden="true">→</span></a><span class="cta-decoration">₹</span></div></section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-main"><a class="brand brand-footer" href="{{ url_for('index') }}"><span class="brand-mark">₹</span><span>Smart<span class="brand-accent">Paise</span></span></a><p>Money planning made a little more human.</p><a href="{{ url_for('profile') }}">Start your plan <span aria-hidden="true">→</span></a></div><div class="container footer-bottom"><span>© {{ now_year }} SmartPaise</span><span>Planning estimates are for educational use, not financial advice.</span></div></footer>
+</body>
+</html>

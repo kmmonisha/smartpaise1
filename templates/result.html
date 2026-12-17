@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your monthly plan | SmartPaise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="app-page">
+  <header class="site-header">
+    <nav class="nav-wrap container" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">₹</span><span>Smart<span class="brand-accent">Paise</span></span></a>
+      <div class="nav-links"><a href="{{ url_for('index') }}">Home</a><a href="{{ url_for('profile') }}">Edit profile</a><a class="button button-small button-outline" href="{{ url_for('annual') }}">Annual planner <span aria-hidden="true">→</span></a></div>
+    </nav>
+  </header>
+  <main class="container dashboard-shell">
+    <div class="dashboard-heading">
+      <div><a class="back-link" href="{{ url_for('profile') }}">← Edit your details</a><span class="eyebrow">Your monthly snapshot</span><h1>A plan for <span class="text-teal">your money.</span></h1><p>Based on your profile in {{ profile["city"] }} · {{ budget["slab"] }} income band</p></div>
+      <a class="button button-primary" href="{{ url_for('annual') }}">Open annual planner <span aria-hidden="true">→</span></a>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-stack" role="status">{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    <section class="summary-grid">
+      <article class="summary-card summary-primary"><span class="summary-label">Monthly income</span><strong>{{ budget["income"]|money }}</strong><span class="summary-foot">Your take-home planning amount</span><span class="summary-symbol">₹</span></article>
+      <article class="summary-card"><span class="summary-label">Fixed costs deducted</span><strong>{{ (budget["rent"] + budget["emi"])|money }}</strong><span class="summary-foot">Rent {{ budget["rent"]|money }} <i>·</i> EMI {{ budget["emi"]|money }}</span></article>
+      <article class="summary-card summary-teal"><span class="summary-label">Ready to plan</span><strong>{{ budget["remaining"]|money }}</strong><span class="summary-foot">Remaining after rent and EMI</span></article>
+    </section>
+    {% if budget["slab_note"] %}<p class="note-banner">{{ budget["slab_note"] }}</p>{% endif %}
+    <section class="results-grid">
+      <article class="panel allocation-panel">
+        <div class="panel-heading"><div><span class="eyebrow">Suggested split</span><h2>Give each rupee a direction.</h2></div><span class="pill">Monthly estimate</span></div>
+        <div class="allocation-layout">
+          <div class="chart-container"><canvas id="budgetChart" role="img" aria-label="Doughnut chart of suggested budget categories"></canvas></div>
+          <div class="allocation-list">{% for item in budget["categories"] %}<div class="allocation-row"><span class="allocation-name"><i class="category-dot dot-{{ item['key'] }}"></i>{{ item["label"] }}</span><strong>{{ item["amount"]|money }}</strong></div>{% endfor %}</div>
+        </div>
+        <div class="allocation-total"><span>Total allocated from remaining amount</span><strong>{{ budget["remaining"]|money }}</strong></div>
+      </article>
+      <aside class="panel insight-panel">
+        <span class="eyebrow">Your financial summary</span><h2>Start with what feels doable.</h2>
+        <p>After accounting for fixed costs, this estimate sets aside {{ budget["savings"]|money }} toward savings and {{ budget["emergency"]|money }} toward an emergency fund each month.</p>
+        <div class="insight-stat"><span class="insight-icon">✦</span><div><small>Suggested savings</small><strong>{{ budget["savings"]|money }} <span>/ month</span></strong></div></div>
+        <div class="insight-stat"><span class="insight-icon icon-gold">◈</span><div><small>Emergency fund contribution</small><strong>{{ budget["emergency"]|money }} <span>/ month</span></strong></div></div>
+        <div class="disclaimer">These are customizable educational estimates—not official financial rules or personalized financial advice. Choose amounts that work for your circumstances.</div>
+      </aside>
+    </section>
+    <section class="tips-panel panel"><div class="tips-heading"><span class="eyebrow">A few practical ideas</span><h2>Make the plan work for real life.</h2></div><div class="tips-grid"><div><span>01</span><p>Start by reviewing the categories after your first month. Your actual spending is a better guide than a perfect guess.</p></div><div><span>02</span><p>If possible, move a comfortable savings amount soon after payday, then adjust it as your priorities change.</p></div><div><span>03</span><p>Use your annual planner to record real monthly figures and turn a larger goal or trip into manageable steps.</p></div></div><div class="tips-action"><p>Want to see your progress across the year?</p><a class="button button-primary" href="{{ url_for('annual') }}">Go to annual planner <span aria-hidden="true">→</span></a></div></section>
+  </main>
+  <footer class="simple-footer container"><span>SmartPaise</span><span>Budget suggestions are estimates and may not fit every household.</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script id="budget-chart-data" type="application/json">{{ chart_data|tojson }}</script>
+  <script>
+    const budgetData = JSON.parse(document.getElementById("budget-chart-data").textContent);
+    const budgetColors = ["#18a999", "#3572a5", "#eea94f", "#173b56", "#82c9bd", "#6984a0", "#f0d08a", "#c5d5df"];
+    new Chart(document.getElementById("budgetChart"), {
+      type: "doughnut",
+      data: { labels: budgetData.labels, datasets: [{ data: budgetData.values, backgroundColor: budgetColors, borderWidth: 0, hoverOffset: 5 }] },
+      options: { cutout: "72%", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (context) => `${context.label}: ₹${Number(context.raw).toLocaleString("en-IN")}` } } } }
+    });
+  </script>
+</body>
+</html>

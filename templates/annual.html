@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ year }} annual dashboard | SmartPaise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="app-page">
+  <header class="site-header">
+    <nav class="nav-wrap container" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">₹</span><span>Smart<span class="brand-accent">Paise</span></span></a>
+      <div class="nav-links"><a href="{{ url_for('result') }}">Monthly budget</a><a href="{{ url_for('profile') }}">Edit profile</a></div>
+    </nav>
+  </header>
+  <main class="container dashboard-shell annual-shell">
+    <div class="dashboard-heading">
+      <div><a class="back-link" href="{{ url_for('result') }}">← Monthly budget</a><span class="eyebrow">Annual overview · Plan and actual</span><h1>Your money, <span class="text-teal">across the year.</span></h1><p>Annual income, spending, savings and month-by-month progress in one place.</p></div>
+      <form class="year-picker" method="get" action="{{ url_for('annual') }}"><label for="year">Plan year</label><select id="year" name="year" onchange="this.form.submit()">{% for option_year in range(now_year - 2, now_year + 5) %}<option value="{{ option_year }}" {% if option_year == year %}selected{% endif %}>{{ option_year }}</option>{% endfor %}</select><noscript><button class="button button-small button-outline" type="submit">Go</button></noscript></form>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-stack" role="status">{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+
+    <section class="annual-metrics" aria-label="Annual financial totals">
+      <article class="annual-metric metric-income"><span class="metric-icon">↗</span><span class="metric-label">Annual planned income</span><strong>{{ annual_income_total|money }}</strong><small>{{ plan["monthly_income"]|money }} average each month</small></article>
+      <article class="annual-metric metric-expenses"><span class="metric-icon">↘</span><span class="metric-label">Annual planned expenses</span><strong>{{ annual_expenses_total|money }}</strong><small>Includes rent, EMI and budget categories</small></article>
+      <article class="annual-metric metric-saving"><span class="metric-icon">✦</span><span class="metric-label">Annual savings target</span><strong>{{ recommended_savings_total|money }}</strong><small>Regular savings contribution</small></article>
+      <article class="annual-metric metric-emergency"><span class="metric-icon">◈</span><span class="metric-label">Emergency fund target</span><strong>{{ annual_emergency_total|money }}</strong><small>Kept separate from regular savings</small></article>
+      <article class="annual-metric metric-actual"><span class="metric-icon">✓</span><span class="metric-label">Actual savings recorded</span><strong>{{ actual_savings_total|money }}</strong><small>{{ recorded_months }} of 12 months with income recorded</small></article>
+    </section>
+
+    <section class="annual-highlights">
+      <div><span>Annual income</span><strong>{{ annual_income_total|money }}</strong></div>
+      <i aria-hidden="true">−</i>
+      <div><span>Planned expenses</span><strong>{{ annual_expenses_total|money }}</strong></div>
+      <i aria-hidden="true">−</i>
+      <div><span>Savings + emergency</span><strong>{{ annual_savings_total|money }}</strong></div>
+      <i aria-hidden="true">=</i>
+      <div class="highlight-balance"><span>Unallocated balance</span><strong>{{ (annual_income_total - annual_expenses_total - annual_savings_total)|money }}</strong></div>
+      <small>Full-year projection based on your current monthly profile.</small>
+    </section>
+
+    <section class="annual-dashboard-grid">
+      <article class="panel annual-main-chart">
+        <div class="panel-heading"><div><span class="eyebrow">Month-by-month cash flow</span><h2>Annual planned vs actual budget</h2><p>Actuals appear as you enter each month's figures.</p></div><span class="pill">{{ year }} · 12 months</span></div>
+        <div class="annual-chart-wrap annual-chart-large"><canvas id="incomeExpenseChart" role="img" aria-label="Monthly planned and actual income and expenses"></canvas></div>
+        <div class="chart-legend-inline"><span><i class="legend-dot teal-dot"></i>Planned income</span><span><i class="legend-dot blue-dot"></i>Actual income</span><span><i class="legend-dot gold-dot"></i>Planned expenses</span><span><i class="legend-dot coral-dot"></i>Actual expenses</span></div>
+      </article>
+      <article class="panel annual-mix-panel">
+        <div class="panel-heading"><div><span class="eyebrow">Where the plan goes</span><h2>Annual expense mix</h2></div></div>
+        <div class="annual-donut-layout"><div class="annual-donut-wrap"><canvas id="expenseMixChart" role="img" aria-label="Doughnut chart of annual planned expenses"></canvas><div class="donut-label"><strong>{{ annual_expenses_total|money }}</strong><span>planned expenses</span></div></div></div>
+        <div class="annual-category-legend">{% for category in annual_categories %}<div><span><i class="category-dot dot-{{ category['key'] }}"></i>{{ category["label"] }}</span><strong>{{ category["annual"]|money }}</strong></div>{% endfor %}</div>
+      </article>
+    </section>
+
+    <section class="panel annual-savings-chart-panel">
+      <div class="panel-heading"><div><span class="eyebrow">Build your future</span><h2>Recommended savings vs actual savings</h2><p>Actual amounts are based on the monthly savings you record.</p></div><span class="pill">{{ actual_savings_total|money }} actual to date</span></div>
+      <div class="annual-chart-wrap annual-chart-short"><canvas id="savingsChart" role="img" aria-label="Monthly recommended and actual savings"></canvas></div>
+      <div class="chart-legend-inline"><span><i class="legend-dot teal-dot"></i>Recommended savings</span><span><i class="legend-dot blue-dot"></i>Actual savings</span><span><i class="legend-dot gold-dot"></i>Emergency fund target (separate)</span></div>
+    </section>
+
+    <section class="panel category-plan-panel">
+      <div class="panel-heading"><div><span class="eyebrow">Complete annual allocation</span><h2>Where your annual income is planned to go</h2><p>Each monthly recommendation is projected across all 12 months. These are estimates, not official financial rules.</p></div></div>
+      <div class="annual-category-table">
+        <div class="annual-category-head"><span>Category</span><span>Monthly plan</span><span>Annual plan</span><span>Share of expenses</span></div>
+        {% for category in annual_categories %}
+          <div class="annual-category-row">
+            <span class="annual-category-name"><i class="category-dot dot-{{ category['key'] }}"></i>{{ category["label"] }}</span>
+            <span>{{ category["monthly"]|money }}</span>
+            <strong>{{ category["annual"]|money }}</strong>
+            <span class="category-share"><span class="progress-track"><i style="width: {{ category['share'] }}%"></i></span>{{ category["share"] }}%</span>
+          </div>
+        {% endfor %}
+        <div class="annual-category-total"><strong>Planned expenses total</strong><strong>{{ plan["monthly_expenses"]|money }} / month</strong><strong>{{ annual_expenses_total|money }} / year</strong><span>100%</span></div>
+      </div>
+      <div class="annual-saving-summary">
+        <div><span class="saving-summary-dot"></span><span><strong>Regular savings</strong><small>Planned amount set aside for savings</small></span><b>{{ plan["monthly_savings"]|money }} / month · {{ recommended_savings_total|money }} / year</b></div>
+        <div><span class="saving-summary-dot emergency-dot"></span><span><strong>Emergency fund</strong><small>Separate contribution for unexpected costs</small></span><b>{{ plan["monthly_emergency"]|money }} / month · {{ annual_emergency_total|money }} / year</b></div>
+        <div class="annual-saving-total"><span><strong>Total planned savings + emergency fund</strong><small>Combined annual amount set aside</small></span><b>{{ annual_savings_total|money }} / year</b></div>
+      </div>
+    </section>
+
+    <section class="panel plan-panel">
+      <div class="panel-heading"><div><span class="eyebrow">Automatic 12-month plan</span><h2>Your month-by-month guide</h2><p>Projected monthly values repeat your current profile across the selected year.</p></div><span class="pill">{{ year }} · 12 months</span></div>
+      <div class="table-scroll"><table class="data-table"><thead><tr><th>Month</th><th>Recommended income</th><th>Planned expenses</th><th>Recommended savings</th><th>Emergency fund</th><th>Total set aside</th></tr></thead><tbody>{% for month in months %}<tr><th scope="row">{{ month["name"] }}</th><td>{{ month["recommended_income"]|money }}</td><td>{{ month["recommended_expenses"]|money }}</td><td>{{ month["recommended_savings"]|money }}</td><td>{{ plan["monthly_emergency"]|money }}</td><td>{{ (month["recommended_savings"] + plan["monthly_emergency"])|money }}</td></tr>{% endfor %}</tbody><tfoot><tr><th>Year total</th><td>{{ annual_income_total|money }}</td><td>{{ annual_expenses_total|money }}</td><td>{{ recommended_savings_total|money }}</td><td>{{ annual_emergency_total|money }}</td><td>{{ annual_savings_total|money }}</td></tr></tfoot></table></div>
+    </section>
+
+    <section class="panel tracking-panel" id="monthly-tracking">
+      <div class="panel-heading"><div><span class="eyebrow">Your real-life numbers</span><h2>Monthly financial tracking</h2><p>Save actual income, expenses and savings to compare with the annual plan.</p></div><span class="pill">{{ recorded_months }} months started</span></div>
+      <div class="tracking-table-wrap"><table class="data-table tracking-table"><thead><tr><th>Month</th><th>Recommended savings</th><th>Actual savings</th><th>Recommended income</th><th>Actual income</th><th>Recommended expenses</th><th>Actual expenses</th></tr></thead><tbody>{% for month in months %}<tr><th scope="row">{{ month["name"][:3] }}</th><td>{{ month["recommended_savings"]|money }}</td><td>{% if month["actual_savings"] is not none %}{{ month["actual_savings"]|money }}{% else %}<span class="muted">—</span>{% endif %}</td><td>{{ month["recommended_income"]|money }}</td><td>{% if month["actual_income"] is not none %}{{ month["actual_income"]|money }}{% else %}<span class="muted">—</span>{% endif %}</td><td>{{ month["recommended_expenses"]|money }}</td><td>{% if month["actual_expenses"] is not none %}{{ month["actual_expenses"]|money }}{% else %}<span class="muted">—</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+      <form class="monthly-entry-form" action="{{ url_for('save_monthly_record') }}" method="post">
+        <input type="hidden" name="year" value="{{ year }}">
+        <div class="entry-form-heading"><div><h3>Add or update monthly actuals</h3><p>Leave a figure blank if you don't have it yet. Saving updates that month's entry.</p></div></div>
+        <div class="form-grid entry-grid">
+          <label class="field">Month<select name="month" required>{% for month in months %}<option value="{{ month['number'] }}">{{ month["name"] }}</option>{% endfor %}</select></label>
+          <label class="field">Actual income <div class="input-with-prefix"><span>₹</span><input type="number" name="actual_income" min="0" step="0.01" placeholder="0.00"></div></label>
+          <label class="field">Actual total expenses <div class="input-with-prefix"><span>₹</span><input type="number" name="actual_expenses" min="0" step="0.01" placeholder="0.00"></div></label>
+          <label class="field">Actual savings <div class="input-with-prefix"><span>₹</span><input type="number" name="actual_savings" min="0" step="0.01" placeholder="0.00"></div></label>
+          <label class="field field-wide">Notes<textarea name="notes" rows="2" maxlength="1000" placeholder="Optional notes about this month"></textarea></label>
+        </div>
+        <div class="form-submit-row"><span>Monthly figures remain saved to this browser profile.</span><button class="button button-primary" type="submit">Save this month <span aria-hidden="true">→</span></button></div>
+      </form>
+    </section>
+
+    <section class="annual-bottom-grid">
+      <section class="panel goals-panel" id="goals">
+        <div class="panel-heading"><div><span class="eyebrow">Make it a real thing</span><h2>Savings goals and trips</h2><p>Add a target and monthly contribution to see an estimated timeline.</p></div></div>
+        {% if goals %}
+          <div class="goals-list">{% for goal in goals %}<article class="goal-card"><div class="goal-card-top"><span class="goal-type-tag {% if goal['goal_type'] == 'trip' %}trip-tag{% endif %}">{% if goal["goal_type"] == "trip" %}✈ Trip plan{% else %}✦ Savings goal{% endif %}</span><form action="{{ url_for('delete_goal', goal_id=goal['id']) }}" method="post" onsubmit="return confirm('Remove this savings item?');"><input type="hidden" name="year" value="{{ year }}"><button class="icon-button" type="submit" aria-label="Delete {{ goal['name'] }}">×</button></form></div><h3>{{ goal["name"] }}</h3><div class="goal-values"><div><small>Target</small><strong>{{ goal["target_amount"]|money }}</strong></div><div><small>Monthly contribution</small><strong>{{ goal["monthly_contribution"]|money }}</strong></div></div><div class="goal-progress-label"><span>Estimated progress</span><strong>{{ goal["progress_amount"]|money }} / {{ goal["target_amount"]|money }}</strong></div><div class="progress-track"><span style="width: {{ goal['progress_percent'] }}%"></span></div><div class="goal-meta"><span>About {{ goal["estimated_months"] }} months at this pace</span><span>Target {{ goal["target_date"] }}</span></div>{% if goal["notes"] %}<p class="goal-notes">{{ goal["notes"] }}</p>{% endif %}<p class="goal-hint">Progress is an estimate based on the monthly contribution and time since adding this item.</p></article>{% endfor %}</div>
+        {% else %}<div class="empty-state"><span class="empty-icon">✦</span><strong>Your next goal can start here.</strong><p>Add a savings target or a trip you want to plan for.</p></div>{% endif %}
+        <form class="goal-form" action="{{ url_for('add_goal') }}" method="post">
+          <input type="hidden" name="year" value="{{ year }}">
+          <div class="entry-form-heading"><div><h3>Add a savings goal or trip</h3><p>For a trip, use the destination or trip name as your goal name.</p></div></div>
+          <div class="form-grid">
+            <label class="field">Type<select name="goal_type" id="goal-type"><option value="goal">Savings goal</option><option value="trip">Trip plan</option></select></label>
+            <label class="field"><span id="goal-name-label">Goal name</span><input type="text" name="name" maxlength="100" placeholder="e.g. Higher education" required></label>
+            <label class="field">Target amount<div class="input-with-prefix"><span>₹</span><input type="number" name="target_amount" min="1" step="0.01" placeholder="e.g. 80,000" required></div></label>
+            <label class="field">Monthly contribution<div class="input-with-prefix"><span>₹</span><input type="number" name="monthly_contribution" min="1" step="0.01" placeholder="e.g. 5,000" required></div></label>
+            <label class="field">Target date<input type="date" name="target_date" min="{{ today }}" required></label>
+            <label class="field">Notes <span class="optional">(optional)</span><input type="text" name="notes" maxlength="1000" placeholder="Anything you'd like to remember"></label>
+          </div>
+          <div class="form-submit-row"><span>Estimated completion time is based on your contribution.</span><button class="button button-primary" type="submit">Add to my plan <span aria-hidden="true">+</span></button></div>
+        </form>
+      </section>
+      <aside class="panel year-review-panel">
+        <span class="eyebrow">Year-to-date review</span><h2>Your progress, at a glance.</h2>
+        <div class="review-row"><span>Actual savings</span><strong>{{ actual_savings_total|money }}</strong></div>
+        <div class="review-row"><span>Recommended full-year savings</span><strong>{{ recommended_savings_total|money }}</strong></div>
+        <div class="review-row"><span>Difference vs full-year target</span><strong class="{% if savings_difference >= 0 %}positive{% else %}negative{% endif %}">{% if savings_difference > 0 %}+{% endif %}{{ savings_difference|money }}</strong></div>
+        <div class="review-row"><span>Total actual expenses</span><strong>{{ actual_expenses_total|money }}</strong></div>
+        <div class="review-row"><span>Total actual income</span><strong>{{ actual_income_total|money }}</strong></div>
+        <div class="year-review-callout"><span class="insight-icon">✦</span><p>{% if recorded_months == 0 %}Your year-end review will take shape as you add monthly figures.{% elif actual_savings_total >= recommended_savings_total %}Your recorded savings have reached or exceeded the full-year recommendation. Keep reviewing month by month.{% else %}You have recorded {{ actual_savings_total|money }} in savings so far. A monthly check-in can help you adjust your plan.{% endif %}</p></div>
+        <p class="review-footnote">The full-year savings comparison uses your regular savings target; the emergency fund is shown separately above.</p>
+      </aside>
+    </section>
+    <p class="disclaimer page-disclaimer">SmartPaise projections repeat your current monthly budget across 12 months. They are estimates for educational planning, not financial advice or official financial rules.</p>
+  </main>
+  <footer class="simple-footer container"><span>SmartPaise</span><span>Plan thoughtfully. Adjust as life changes.</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script id="annual-chart-data" type="application/json">{{ chart_data|tojson }}</script>
+  <script>
+    const annualData = JSON.parse(document.getElementById("annual-chart-data").textContent);
+    const chartColors = ["#18a999", "#3572a5", "#e7a54a", "#173b56", "#82c9bd", "#6984a0", "#f0d08a", "#c5d5df"];
+    const chartOptions = { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ₹${Number(context.raw || 0).toLocaleString("en-IN")}` } } }, scales: { y: { beginAtZero: true, grid: { color: "#edf1f3" }, ticks: { callback: (value) => `₹${Number(value).toLocaleString("en-IN")}` } }, x: { grid: { display: false } } } };
+    new Chart(document.getElementById("incomeExpenseChart"), { type: "line", data: { labels: annualData.labels, datasets: [
+      { label: "Planned income", data: annualData.recommendedIncome, borderColor: "#18a999", backgroundColor: "rgba(24,169,153,.08)", fill: true, tension: 0.3 },
+      { label: "Actual income", data: annualData.actualIncome, borderColor: "#3572a5", backgroundColor: "#3572a5", tension: 0.3, spanGaps: false },
+      { label: "Planned expenses", data: annualData.recommendedExpenses, borderColor: "#e5a84c", backgroundColor: "#e5a84c", tension: 0.3 },
+      { label: "Actual expenses", data: annualData.actualExpenses, borderColor: "#e27b6b", backgroundColor: "#e27b6b", tension: 0.3, spanGaps: false }
+    ] }, options: chartOptions });
+    new Chart(document.getElementById("expenseMixChart"), { type: "doughnut", data: { labels: annualData.categoryLabels, datasets: [{ data: annualData.categoryValues, backgroundColor: chartColors, borderColor: "#fff", borderWidth: 3, hoverOffset: 5 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "72%", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (context) => `${context.label}: ₹${Number(context.raw).toLocaleString("en-IN")}` } } } } });
+    new Chart(document.getElementById("savingsChart"), { type: "bar", data: { labels: annualData.labels, datasets: [
+      { label: "Recommended savings", data: annualData.recommendedSavings, backgroundColor: "#18a999", borderRadius: 4 },
+      { label: "Actual savings", data: annualData.actualSavings, backgroundColor: "#3572a5", borderRadius: 4 }
+    ] }, options: chartOptions });
+    document.getElementById("goal-type").addEventListener("change", (event) => {
+      const isTrip = event.target.value === "trip";
+      document.getElementById("goal-name-label").textContent = isTrip ? "Destination or trip name" : "Goal name";
+    });
+  </script>
+</body>
+</html>
